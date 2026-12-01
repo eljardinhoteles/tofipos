@@ -143,7 +143,7 @@ export default function CentroVentasV2() {
       // Llegada desde la actividad de hoy: abre el cierre de turno de hoy.
       if (sessionStorage.getItem('pos_cierre_a_abrir')) {
         sessionStorage.removeItem('pos_cierre_a_abrir');
-        setSelectedDate(jornadaDe().format('DD MMM YYYY'));
+        setSelectedDate(jornadaDe().format('YYYY-MM-DD'));
       }
       const id = sessionStorage.getItem('pos_venta_a_abrir');
       if (id) {
@@ -250,12 +250,13 @@ export default function CentroVentasV2() {
   }, [filteredItems, paginaActual]);
 
   const groupedByDay = useMemo(() => {
-    const groups: { label: string; items: VentaConMovimientos[] }[] = [];
+    const groups: { key: string; label: string; items: VentaConMovimientos[] }[] = [];
     for (const item of visibleItems) {
-      const label = jornadaDe(item.fechaUltimoMovimiento).format('DD MMM YYYY');
+      const dia = jornadaDe(item.fechaUltimoMovimiento);
+      const key = dia.format('YYYY-MM-DD');
       const last = groups[groups.length - 1];
-      if (last && last.label === label) last.items.push(item);
-      else groups.push({ label, items: [item] });
+      if (last && last.key === key) last.items.push(item);
+      else groups.push({ key, label: dia.format('DD MMM YYYY'), items: [item] });
     }
     return groups;
   }, [visibleItems]);
@@ -393,18 +394,18 @@ export default function CentroVentasV2() {
               </div>
             ) : (
               groupedByDay.map(group => {
-                const diaActivo = selectedDate === group.label && !selected && !registrando;
+                const diaActivo = selectedDate === group.key && !selected && !registrando;
                 return (
-                <div key={group.label} className={cn("flex flex-col", !diaActivo && claseAtenuar)}>
+                <div key={group.key} className={cn("flex flex-col", !diaActivo && claseAtenuar)}>
                   {(() => {
                     // Hoy se cierra; los días pasados solo muestran el historial de sus cierres.
-                    const fechaGrupo = dayjs(group.label, 'DD MMM YYYY');
+                    const fechaGrupo = dayjs(group.key);
                     const esHoy = !fechaGrupo.isValid() || fechaGrupo.isSame(jornadaDe(), 'day');
                     return (
                       <button
                         type="button"
                         aria-pressed={diaActivo}
-                        onClick={() => { setRegistrando(false); setSelectedVentaId(null); setSelectedDate(group.label); }}
+                        onClick={() => { setRegistrando(false); setSelectedVentaId(null); setSelectedDate(group.key); }}
                         className={cn(
                           "t-etiqueta px-4 min-h-10 pointer-coarse:min-h-11 flex items-center justify-between gap-3 border-t border-border sticky top-0 z-10 text-left transition-colors cursor-pointer w-full touch-manipulation",
                           diaActivo ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"

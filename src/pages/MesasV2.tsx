@@ -2,6 +2,7 @@ import { imprimirConAviso } from '../lib/imprimir';
 import { useState, useEffect, useCallback, useMemo, useRef, startTransition } from 'react';
 import { type Comanda, type Piso, type HabitacionCuenta } from '../db/database';
 import { isOperativeComanda, pickComandaActiva } from '../db/comandaState';
+import { AlertaMesasAbiertas } from '../components/Mesas/AlertaMesasAbiertas';
 import { TableNode } from '../components/Mesas/TableNode';
 import { MesasControls } from '../components/Mesas/MesasControls';
 import { ProductSelector } from '../components/Mesas/ProductSelector';
@@ -669,6 +670,7 @@ export default function MesasV2() {
                         />
                     ) : (
                         <div className="h-full overflow-y-auto p-5 pb-24">
+                            <AlertaMesasAbiertas comandas={allComandas as any} mesas={allMesas as any} />
                             {/* Reservas del día por atender, sobre la primera zona (no en la vista de habitaciones) */}
                             {!isHabitacionesSeleccionado && <ReservasDelDia mesas={allMesas as any} comandas={allComandas as any} />}
                             {isHabitacionesSeleccionado && <LlegadasHotel />}

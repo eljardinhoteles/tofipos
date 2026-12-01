@@ -104,7 +104,7 @@ function TodoEnOrden({ texto }: { texto: string }) {
  * para que abrir una venta desde una lista de revisión no haga perder el avance.
  */
 export function AsistenteCierreTurno(props: AsistenteCierreTurnoProps) {
-  const fecha = dayjs(props.date, 'DD MMM YYYY');
+  const fecha = dayjs(props.date);
   // Solo la jornada en curso se cierra (hasta la hora de corte, no la medianoche); las demás solo muestran su historial.
   if (fecha.isValid() && !fecha.isSame(jornadaDe(), 'day')) {
     return <HistorialCierresDia fechaLarga={fecha.locale('es').format('dddd, D [de] MMMM - YYYY')} fechaDia={fecha.format('YYYY-MM-DD')} />;
@@ -154,7 +154,7 @@ function CierreDelDia({ date, items, onSelectVenta }: AsistenteCierreTurnoProps)
     try { sessionStorage.setItem(claveBorrador, JSON.stringify({ enCurso: !enHistorial, paso, novedades, responsable, origenes: [...origenes] })); } catch { /* sin almacenamiento: no se guarda el borrador */ }
   }, [claveBorrador, enHistorial, paso, novedades, responsable, origenes]);
 
-  const fechaParsed = useMemo(() => dayjs(date, 'DD MMM YYYY'), [date]);
+  const fechaParsed = useMemo(() => dayjs(date), [date]);
   // Solo las ventas de los orígenes incluidos entran al cierre.
   const itemsCierre = useMemo(() => items.filter(i => origenes.has(i.venta.origen)), [items, origenes]);
   // Un cierre solo incluye los pagos que registró el usuario actual (con dos cajas, cada una cierra lo suyo; los de otra
